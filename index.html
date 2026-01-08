@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Application CV Professionnelle – 1 Page A4</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<!-- PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+:root{
+  --main:#0f4c5c;
+  --accent:#1abc9c;
+  --text:#333;
+}
+.theme-blue{--main:#0f4c5c;--accent:#1abc9c}
+.theme-green{--main:#1b5e20;--accent:#66bb6a}
+.theme-black{--main:#222;--accent:#555}
+.theme-gray{--main:#455a64;--accent:#90a4ae}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Arial,sans-serif}
+
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#e9edf1;
+}
+
+.app{
+  display:grid;
+  grid-template-columns:420px 1fr;
+  width:100%;
+  height:100%;
+}
+
+.form-panel{
+  background:var(--main);
+  color:white;
+  padding:12px;
+  overflow-y:auto;
+}
+
+/* TOP BAR */
+.top-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:8px;
+  margin-bottom:12px;
+  border-radius:8px;
+  background:rgba(255,255,255,.08);
+}
+
+.theme-picker{display:flex;gap:8px}
+.theme-dot{
+  width:18px;height:18px;border-radius:50%;
+  cursor:pointer;border:2px solid white;
+}
+.theme-dot.blue{background:#0f4c5c}
+.theme-dot.green{background:#1b5e20}
+.theme-dot.black{background:#222}
+.theme-dot.gray{background:#455a64}
+
+.top-actions{display:flex;gap:8px}
+.icon-btn{
+  background:var(--accent);
+  color:white;
+  border:none;
+  padding:8px 10px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:14px;
+}
+.icon-btn.save{background:#f39c12}
+.icon-btn:hover{opacity:.9}
+
+/* TABS */
+.tab{
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:6px;
+  margin-bottom:10px;
+  padding:10px;
+}
+.tab h2{
+  font-size:15px;
+  margin-bottom:6px;
+  border-bottom:1px solid rgba(255,255,255,.35);
+}
+
+/* INPUTS */
+input,textarea,select{
+  width:100%;
+  padding:7px;
+  margin-top:3px;
+  border-radius:4px;
+  border:none;
+}
+textarea{resize:vertical}
+
+button{
+  width:100%;
+  margin-top:6px;
+  padding:9px;
+  border:none;
+  border-radius:5px;
+  background:var(--accent);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button.alt{background:#3498db}
+button:hover{opacity:.9}
+
+/* CV PAGE */
+.a4{
+  width:210mm;
+  height:297mm;
+  background:white;
+  margin:auto;
+  display:grid;
+  grid-template-columns:260px 1fr;
+  overflow:hidden;
+}
+
+/* CV LEFT */
+.cv-left{
+  background:var(--main);
+  color:white;
+  padding:22px;
+}
+.photo{
+  width:120px;height:120px;border-radius:50%;
+  background:#ccc;margin:0 auto 10px;
+  overflow:hidden;
+}
+.photo img{width:100%;height:100%;object-fit:cover}
+
+.cv-left h3{
+  margin-top:14px;
+  border-bottom:1px solid rgba(255,255,255,.3);
+  padding-bottom:4px;
+}
+.info{
+  font-size:12px;
+  margin-top:6px;
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+/* CV RIGHT */
+.cv-right{
+  padding:22px;
+  font-size:13.5px;
+  color:var(--text);
+}
+.name{font-size:26px;font-weight:bold}
+.title{color:var(--main);margin-bottom:8px}
+
+.section{margin-bottom:10px}
+.section h4{
+  color:var(--main);
+  border-bottom:2px solid var(--main);
+  margin-bottom:5px;
+}
+
+.item{margin-bottom:6px}
+.skill,.lang{margin-bottom:5px}
+.bar{
+  background:#ddd;
+  height:6px;
+  border-radius:5px;
+}
+.bar div{
+  background:var(--accent);
+  height:100%;
+}
+
+/* PRINT */
+@page{size:A4;margin:8mm}
+@media print{
+  body{background:white}
+  .form-panel{display:none}
+  
+}
+</style>
+</head>
+
+<body>
+
+<div class="app theme-blue" id="app">
+
+<!-- LEFT PANEL -->
+<div class="form-panel">
+
+<div class="top-bar">
+  <div class="theme-picker">
+    <div class="theme-dot blue" onclick="setTheme('theme-blue')"></div>
+    <div class="theme-dot green" onclick="setTheme('theme-green')"></div>
+    <div class="theme-dot black" onclick="setTheme('theme-black')"></div>
+    <div class="theme-dot gray" onclick="setTheme('theme-gray')"></div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn save" onclick="save()"><i class="fa fa-floppy-disk"></i></button>
+    <button class="icon-btn" onclick="downloadPDF()"><i class="fa fa-file-pdf"></i></button>
+  </div>
+</div>
+
+<!-- 🌍 LANGUES EN HAUT -->
+<div class="tab">
+<h2>🌍 Langues</h2>
+<input id="lang_name" placeholder="Langue">
+<select id="lang_level">
+  <option value="25">Débutant</option>
+  <option value="50">Intermédiaire</option>
+  <option value="75">Avancé</option>
+  <option value="100">Natif</option>
+</select>
+<button class="alt" onclick="addLanguage()">➕ Ajouter langue</button>
+</div>
+
+<div class="tab">
+<h2>👤 Informations</h2>
+<input id="name" placeholder="Nom complet">
+<input id="title" placeholder="Titre professionnel">
+<input id="email" placeholder="Email">
+<input id="phone" placeholder="Téléphone">
+<input id="address" placeholder="Adresse">
+<input id="age" placeholder="Âge">
+<input id="status" placeholder="Situation matrimoniale">
+<input id="permit" placeholder="Permis de conduire">
+<input type="file" accept="image/*" onchange="loadPhoto(event)">
+</div>
+
+<div class="tab">
+<h2>🧾 Profil</h2>
+<textarea id="profile"></textarea>
+</div>
+
+<div class="tab">
+<h2>💼 Expériences</h2>
+<input id="exp_poste" placeholder="Poste">
+<input id="exp_company" placeholder="Entreprise & dates">
+<textarea id="exp_desc" placeholder="Description"></textarea>
+<button class="alt" onclick="addExperience()">➕ Ajouter expérience</button>
+</div>
+
+<div class="tab">
+<h2>🎓 Formation</h2>
+<input id="edu_title" placeholder="Diplôme">
+<input id="edu_school" placeholder="Établissement & année">
+<textarea id="edu_desc" placeholder="Détails"></textarea>
+<button class="alt" onclick="addEducation()">➕ Ajouter formation</button>
+</div>
+
+<div class="tab">
+<h2>🛠️ Compétences</h2>
+<input id="skill_name" placeholder="Compétence">
+<input id="skill_level" type="number" min="0" max="100" placeholder="Niveau %">
+<button class="alt" onclick="addSkill()">➕ Ajouter compétence</button>
+</div>
+
+</div>
+
+<!-- CV -->
+<div class="a4" id="cv">
+
+<div class="cv-left">
+  <div class="photo"><img id="photo"></div>
+
+  <h3>Coordonnées</h3>
+  <div class="info"><i class="fa fa-envelope"></i><span id="c_email"></span></div>
+  <div class="info"><i class="fa fa-phone"></i><span id="c_phone"></span></div>
+  <div class="info"><i class="fa fa-location-dot"></i><span id="c_address"></span></div>
+  <div class="info"><i class="fa fa-cake-candles"></i><span id="c_age"></span></div>
+  <div class="info"><i class="fa fa-heart"></i><span id="c_status"></span></div>
+  <div class="info"><i class="fa fa-car"></i><span id="c_permit"></span></div>
+
+  <h3>Compétences</h3>
+  <div id="c_skills"></div>
+
+  <h3>Langues</h3>
+  <div id="c_languages"></div>
+</div>
+
+<div class="cv-right">
+  <div class="name" id="c_name"></div>
+  <div class="title" id="c_title"></div>
+
+  <div class="section">
+    <h4>Profil professionnel</h4>
+    <p id="c_profile"></p>
+  </div>
+
+  <div class="section">
+    <h4>Expériences</h4>
+    <div id="c_experiences"></div>
+  </div>
+
+  <div class="section">
+    <h4>Formation</h4>
+    <div id="c_education"></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+let experiences=[],education=[],skills=[],languages=[];
+
+function setTheme(t){
+  app.className="app "+t;
+  localStorage.setItem("theme",t);
+}
+let savedTheme=localStorage.getItem("theme");
+if(savedTheme)setTheme(savedTheme);
+
+function render(){
+  c_name.innerText=name.value;
+  c_title.innerText=title.value;
+  c_email.innerText=email.value;
+  c_phone.innerText=phone.value;
+  c_address.innerText=address.value;
+  c_age.innerText=age.value;
+  c_status.innerText=status.value;
+  c_permit.innerText=permit.value;
+  c_profile.innerText=profile.value;
+
+  c_experiences.innerHTML="";
+  experiences.forEach(e=>{
+    c_experiences.innerHTML+=`
+    <div class="item"><strong>${e.poste}</strong><em> ${e.company}</em><p>${e.desc}</p></div>`;
+  });
+
+  c_education.innerHTML="";
+  education.forEach(e=>{
+    c_education.innerHTML+=`
+    <div class="item"><strong>${e.title}</strong><em> ${e.school}</em><p>${e.desc}</p></div>`;
+  });
+
+  c_skills.innerHTML="";
+  skills.forEach(s=>{
+    c_skills.innerHTML+=`
+    <div class="skill">${s.name}
+      <div class="bar"><div style="width:${s.level}%"></div></div>
+    </div>`;
+  });
+
+  c_languages.innerHTML="";
+  languages.forEach(l=>{
+    c_languages.innerHTML+=`
+    <div class="lang">${l.name}
+      <div class="bar"><div style="width:${l.level}%"></div></div>
+    </div>`;
+  });
+
+  save();
+}
+
+function addExperience(){
+  experiences.push({poste:exp_poste.value,company:exp_company.value,desc:exp_desc.value});
+  exp_poste.value=exp_company.value=exp_desc.value="";
+  render();
+}
+function addEducation(){
+  education.push({title:edu_title.value,school:edu_school.value,desc:edu_desc.value});
+  edu_title.value=edu_school.value=edu_desc.value="";
+  render();
+}
+function addSkill(){
+  skills.push({name:skill_name.value,level:skill_level.value});
+  skill_name.value=skill_level.value="";
+  render();
+}
+function addLanguage(){
+  languages.push({name:lang_name.value,level:lang_level.value});
+  lang_name.value="";
+  render();
+}
+
+function loadPhoto(e){
+  let r=new FileReader();
+  r.onload=()=>{photo.src=r.result;save();}
+  r.readAsDataURL(e.target.files[0]);
+}
+
+function save(){
+  localStorage.setItem("cv_full",JSON.stringify({
+    name:name.value,title:title.value,email:email.value,
+    phone:phone.value,address:address.value,age:age.value,
+    status:status.value,permit:permit.value,profile:profile.value,
+    experiences,education,skills,languages,photo:photo.src
+  }));
+}
+
+(function load(){
+  let d=JSON.parse(localStorage.getItem("cv_full"));
+  if(!d)return;
+  name.value=d.name||"";title.value=d.title||"";
+  email.value=d.email||"";phone.value=d.phone||"";
+  address.value=d.address||"";age.value=d.age||"";
+  status.value=d.status||"";permit.value=d.permit||"";
+  profile.value=d.profile||"";
+  experiences=d.experiences||[];
+  education=d.education||[];
+  skills=d.skills||[];
+  languages=d.languages||[];
+  photo.src=d.photo||"";
+  render();
+})();
+
+function downloadPDF(){
+  html2pdf().set({
+    margin:8,
+    filename:"CV_1_PAGE_PRO.pdf",
+    html2canvas:{scale:2,scrollY:0},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:[]}
+  }).from(cv).save();
+}
+
+["name","title","email","phone","address","age","status","permit","profile"]
+.forEach(id=>document.getElementById(id).addEventListener("input",render));
+</script>
+
+</body>
+</html>
